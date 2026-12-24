@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#eef1f4;--panel:#fff;--ink:#1b2430;--mute:#5b6773;--line:#c9d1d9;--acc:#0b6e6e;--accInk:#fff;--padbg:#dfe8ec;--trk:#dfe3e7;
 --W:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));--Hh:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
---u:min(calc(var(--W)/840),calc(var(--Hh)/360));--SH:calc(var(--u)*109);
+--u:min(calc(var(--W)/806),calc(var(--Hh)/360));--SH:calc(var(--u)*109);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @supports (height:100dvh){:root{--Hh:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11161d;--panel:#1a212b;--ink:#e6ebf0;--mute:#9aa7b4;--line:#2b3542;--acc:#5ac8c0;--accInk:#08201e;--padbg:#16303a;--trk:#2b3542}}
@@ -16,7 +16,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 /* toutes les tailles sont des multiples de --u : la présentation est identique sur tous les écrans (scène de 840 x 360) */
 body{margin:0;height:var(--Hh);overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:calc(var(--u)*8)/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-main{width:calc(var(--u)*840);height:calc(var(--u)*360);box-sizing:border-box;padding:calc(var(--u)*6);display:flex;flex-direction:column;gap:calc(var(--u)*4)}
+main{width:calc(var(--u)*806);height:calc(var(--u)*360);box-sizing:border-box;padding:calc(var(--u)*6);display:flex;flex-direction:column;gap:calc(var(--u)*4)}
 header{display:flex;align-items:center;gap:calc(var(--u)*10);height:calc(var(--u)*20);flex:none}
 h1{font:600 calc(var(--u)*14)/1 Georgia,"Times New Roman",serif;margin:0}
 button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--u)*4);padding:calc(var(--u)*2) calc(var(--u)*6);cursor:pointer}
@@ -132,7 +132,7 @@ const WV=[['sawtooth',IC.sawtooth,'saw'],['triangle',IC.triangle,'tri'],['square
 {const h=mod('VCO');
  ic(h,'wave',WV,'sawtooth',v=>v=='sawtooth'?A.o.setPeriodicWave(SAW):A.o.type=v);
  vs(h,'vcom','pitch mod.',0,v=>ln(A.pg.gain,tc(v)*12700));
- vs(h,'det','Detune.',.01,v=>ln(A.o.detune,v*50),.01,1)}
+ }
 // ---------- VCF : pad XY (cutoff en X, peak en Y), peak à droite, cutoff dessous ----------
 {const g=document.createElement('div');g.className='vcfg';$('VCF').append(g);
  const fx=document.createElement('div');fx.id='fxy';fx.innerHTML='<i id="fh"></i><i id="fv"></i>';g.append(fx);
@@ -184,12 +184,12 @@ function bpm(){return Math.round(P.tempo*120+40)}
  const bp=document.createElement('div');bp.id='bpm';$('lfoot').insertBefore(bp,$('bar'));
  const sh=()=>bp.textContent=bpm()+'_BPM';E.tempo.addEventListener('input',sh);sh()}
 // ---------- PRESET : sauvegarde dans le navigateur + code à copier/coller (sert aussi à créer les presets officiels) ----------
-{const PK=['wave','det','vcom','cut','res','lcut','emode','etime','lwave','lrate','ly','ltrig','vol','dtime','dfb','dmix','mvol','tempo','oct','gl','sc','kick'];
+{const PK=['wave','vcom','cut','res','lcut','emode','etime','lwave','lrate','ly','ltrig','vol','dtime','dfb','dmix','mvol','tempo','oct','gl','sc','kick'];
  const OFFICIAL=[]; // presets officiels : {n:'nom',c:'LS1-...'} (codes obtenus avec le bouton « code »)
  const WV3=['sawtooth','triangle','square'],OKS={wave:WV3,lwave:WV3,emode:['0','1'],ly:['0','1'],ltrig:['0','1'],gl:['0','1'],kick:['0','1'],oct:['48','60','72']};
  const SCALES=[...$('scl').options].map(o=>o.value);
  const enc=()=>'LS1-'+btoa(JSON.stringify(PK.map(k=>P[k])));
- const dec=c=>{try{c=String(c).trim();if(c.slice(0,4)!='LS1-')return null;const a=JSON.parse(atob(c.slice(4)));if(!Array.isArray(a)||a.length!=PK.length)return null;const o={};
+ const dec=c=>{try{c=String(c).trim();if(c.slice(0,4)!='LS1-')return null;const a=JSON.parse(atob(c.slice(4)));if(Array.isArray(a)&&a.length==PK.length+1)a.splice(1,1);if(!Array.isArray(a)||a.length!=PK.length)return null;const o={};
   for(let i=0;i<PK.length;i++){const k=PK[i],v=a[i];
    if(k=='sc'){if(!SCALES.includes(v))return null}else if(OKS[k]){if(!OKS[k].includes(String(v)))return null}else if(typeof v!='number'||!isFinite(v))return null;
    o[k]=v}
