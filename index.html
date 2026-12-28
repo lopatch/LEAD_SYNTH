@@ -292,6 +292,14 @@ function filtre(sr){
 //*/
 
 // ---------- enveloppe et calcul du cutoff, puis filtre actif ----------
+// entrées : audio, LFO (0-1), résonance (0-4), cutoff (0-1), dosage LFO (0-1)
+// enveloppe façon vline~, calculée échantillon par échantillon dans le processeur du filtre.
+// eg ne porte qu'un numéro de déclenchement (+n note, -n relâchement) : aucune rampe n'est annulée.
+let NT=0;
+const declenche=(t,on_)=>{if(on_)NT++;A.eg.offset.setValueAtTime(on_?NT:-NT,t)};
+function segments(cmd,sr){const m1=P.emode=='1',d=T(),n=s=>Math.max(1,Math.round(s*sr));
+ if(cmd<0)return [[0,n(Math.max(MIN,m1?d:.001))]];
+ return [[0,n(.01)],[1,n(Math.max(MIN,m1?d:.001))],[m1?1:0,n(Math.max(MIN,m1?.001:d))]]}
 function vcf(sp){let v_env=0,cmd=0,seg=[],f=null;
  sp.onaudioprocess=e=>{const I=e.inputBuffer,x=I.getChannelData(0),lf=I.getChannelData(1),q=I.getChannelData(2),cn=I.getChannelData(3),dp=I.getChannelData(4),tr=I.getChannelData(5),y=e.outputBuffer.getChannelData(0),ye=e.outputBuffer.getChannelData(1);
   if(!f)f=filtre(e.inputBuffer.sampleRate);
