@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>LEAD_SYNTH</title>
-<meta name="claude:search" content="Small monophonic synthesizer in the browser, equivalent of a Pure Data patch: VCO, VCF (moog~ clone), envelope, LFO, VCA, delay. Played on an XY pad with a one-bar loop recorder, laid out to fit a phone held sideways. Teaching tool for music class.">
+<meta name="claude:search" content="Small monophonic synthesizer in the browser, equivalent of a Pure Data patch: VCO, VCF (bob~ clone), envelope, LFO, VCA, delay. Played on an XY pad with a one-bar loop recorder, laid out to fit a phone held sideways. Teaching tool for music class.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#eef1f4;--panel:#fff;--ink:#1b2430;--mute:#5b6773;--line:#c9d1d9;--acc:#0b6e6e;--accInk:#fff;--padbg:#dfe8ec;--trk:#dfe3e7;
@@ -259,26 +259,48 @@ function bpm(){return Math.round(P.tempo*120+40)}
  $('lcol').prepend(sons.g,boucles.g);$('scl').parentNode.classList.add('k-scl');
  applyP(dec(INIT)); // la page s'ouvre sur le preset INIT
 }
-// ---------- filtre : clone de moog~ (ggee, G. Geiger), routine moog_perf8 ----------
-// entrées : audio, LFO (0-1), résonance (0-4), cutoff (0-1), dosage LFO (0-1)
-// enveloppe façon vline~, calculée échantillon par échantillon dans le processeur du filtre.
-// eg ne porte qu'un numéro de déclenchement (+n note, -n relâchement) : aucune rampe n'est annulée.
-let NT=0;
-const declenche=(t,on_)=>{if(on_)NT++;A.eg.offset.setValueAtTime(on_?NT:-NT,t)};
-function segments(cmd,sr){const m1=P.emode=='1',d=T(),n=s=>Math.max(1,Math.round(s*sr));
- if(cmd<0)return [[0,n(Math.max(MIN,m1?d:.001))]];
- return [[0,n(.01)],[1,n(Math.max(MIN,m1?d:.001))],[m1?1:0,n(Math.max(MIN,m1?.001:d))]]}
-function moog(sp){let v_env=0,cmd=0,seg=[],o1=0,o2=0,o3=0,o4=0,i1=0,i2=0,i3=0,i4=0;
+// =====================================================================
+//  CHOIX DU FILTRE : chaque bloc commence par une ligne « //* » (actif)
+//  ou « /* » (inactif). Pour changer de filtre, ajouter un « / » devant
+//  le bloc voulu et en enlever un devant l'autre.
+//  Entrées : x = audio, c = cutoff (0-1), q = résonance (0-4)
+// =====================================================================
+
+//* ################  FILTRE BOB~  (M. Puckette, Pure Data)  ################
+// réglages de DIYvcf3.pd : saturation 3, oversample 2 ; Runge-Kutta d'ordre 4
+function filtre(sr){
+ const F=Math.fround,TP=F(2*3.14159),SAT=3,SI=1/SAT,OS=2,h=1/(OS*sr),
+  s=new Float64Array(4),t=new Float64Array(4),d=[0,1,2,3].map(()=>new Float64Array(4));
+ const clip=v=>{const u=v*SI,a=F(u>1?1:u<-1?-1:u);return SAT*(a-(1/3)*a*a*a)};
+ function der(o,y,x,f,r){const k=TP*f,a=clip(y[0]),b=clip(y[1]),c=clip(y[2]);
+  o[0]=k*(clip(x-r*y[3])-a);o[1]=k*(a-b);o[2]=k*(b-c);o[3]=k*(c-clip(y[3]))}
+ return (x,c,q)=>{const f=F(mtof(c*119+16)),r=q<0?0:q;
+  for(let j=0;j<OS;j++){der(d[0],s,x,f,r);
+   for(let n=1;n<4;n++){const w=n<3?.5*h:h;for(let i=0;i<4;i++)t[i]=s[i]+w*d[n-1][i];der(d[n],t,x,f,r)}
+   for(let i=0;i<4;i++)s[i]+=(1/6)*h*(d[0][i]+2*d[1][i]+2*d[2][i]+d[3][i])}
+  return s[3]}}
+//*/
+
+/* ################  FILTRE MOOG~  (ggee, G. Geiger), moog_perf8  ################
+function filtre(sr){
+ let o1=0,o2=0,o3=0,o4=0,i1=0,i2=0,i3=0,i4=0;
+ return (x,c,q)=>{
+  const p=Math.min(mtof(c*119+16),8140);let k=Math.min(4,Math.max(0,q));if(p>3800)k-=.5*((p-3800)/4300);
+  const pt=p*.01*.0140845-.9999999,pt1=(pt+1)*.76923077,v=x-k*o4;
+  o1=pt1*(v+.3*i1)-pt*o1;i1=v;o2=pt1*(o1+.3*i2)-pt*o2;i2=o1;o3=pt1*(o2+.3*i3)-pt*o3;i3=o2;o4=pt1*(o3+.3*i4)-pt*o4;i4=o3;
+  return o4}}
+//*/
+
+// ---------- enveloppe et calcul du cutoff, puis filtre actif ----------
+function vcf(sp){let v_env=0,cmd=0,seg=[],f=null;
  sp.onaudioprocess=e=>{const I=e.inputBuffer,x=I.getChannelData(0),lf=I.getChannelData(1),q=I.getChannelData(2),cn=I.getChannelData(3),dp=I.getChannelData(4),tr=I.getChannelData(5),y=e.outputBuffer.getChannelData(0),ye=e.outputBuffer.getChannelData(1);
+  if(!f)f=filtre(e.inputBuffer.sampleRate);
   for(let i=0;i<x.length;i++){
    if(tr[i]!==cmd){cmd=tr[i];seg=segments(cmd,e.inputBuffer.sampleRate)}
    if(seg.length){const g=seg[0];v_env+=(g[0]-v_env)/g[1];if(--g[1]<=0){v_env=g[0];seg.shift()}}
    ye[i]=v_env;
    const c=cn[i],tot=c+lf[i]*(c+dp[i]>1?1-c:dp[i]);
-   const p=Math.min(mtof(tot*119+16),8140);let k=Math.min(4,Math.max(0,q[i]));if(p>3800)k-=.5*((p-3800)/4300);
-   const pt=p*.01*.0140845-.9999999,pt1=(pt+1)*.76923077,v=x[i]-k*o4;
-   o1=pt1*(v+.3*i1)-pt*o1;i1=v;o2=pt1*(o1+.3*i2)-pt*o2;i2=o1;o3=pt1*(o2+.3*i3)-pt*o3;i3=o2;o4=pt1*(o3+.3*i4)-pt*o4;i4=o3;
-   y[i]=o4}}}
+   y[i]=f(x[i],tot,q[i])}}}
 function build(){
  const c=new AudioContext(),N=t=>c['create'+t]();
  const o=N('Oscillator'),og=N('Gain'),cs=N('ConstantSource'),qs=N('ConstantSource'),ds=N('ConstantSource'),mg=c.createChannelMerger(6),sp=c.createScriptProcessor(512,6,2),split=c.createChannelSplitter(2),eg=N('ConstantSource'),env=N('Gain'),vca=N('Gain'),half=N('Gain'),mst=N('Gain'),kg=N('Gain'),ws=c.createWaveShaper(),dly=c.createDelay(2),dt=N('ConstantSource'),dws=c.createWaveShaper(),fb=N('Gain'),wet=N('Gain'),ls=N('Gain'),k=N('ConstantSource'),pg=N('Gain');
@@ -289,7 +311,7 @@ function build(){
  mst.connect(ws);ws.connect(c.destination);kg.gain.value=.386;kg.connect(mst); // kick : niveau du volume par défaut de drumsound.pd
  dly.delayTime.value=0;dt.connect(dws);dws.connect(dly.delayTime);const cv=new Float32Array(4097);for(let i=0;i<4097;i++){const x=-1+i/2048;cv[i]=x<=0?0:(4**x-1)/3}dws.curve=cv;dt.start();
  ls.connect(pg);k.connect(pg);pg.connect(o.detune);
- [o,k,cs,qs,ds].forEach(x=>x.start());moog(sp);
+ [o,k,cs,qs,ds].forEach(x=>x.start());vcf(sp);
  const re=new Float32Array(129),im=new Float32Array(129);for(let m=1;m<129;m+=2)re[m]=-8/(Math.PI*Math.PI*m*m);
  TRI=c.createPeriodicWave(re,im); // triangle qui démarre au minimum
  const sr=new Float32Array(513);for(let m=1;m<513;m++)sr[m]=1/m;SAW=c.createPeriodicWave(new Float32Array(513),sr); // dent de scie descendante, part du haut
