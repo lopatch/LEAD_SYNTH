@@ -189,30 +189,31 @@ function bpm(){return Math.round(P.tempo*120+40)}
  const bp=document.createElement('div');bp.id='bpm';$('lfoot').insertBefore(bp,$('bar'));
  const sh=()=>bp.textContent=bpm()+'_BPM';E.tempo.addEventListener('input',sh);sh()}
 // ---------- PRESET : sauvegarde dans le navigateur + code à copier/coller (sert aussi à créer les presets officiels) ----------
-{const PK=['wave','vcom','cut','res','lcut','emode','etime','lwave','lrate','ly','ltrig','vol','dtime','dfb','dmix','mvol','tempo','oct','gl','sc','kick'];
- const OFFICIAL=[
- {n:'pink',c:'LS1-WyJzYXd0b290aCIsMC4wNTE1MzQzMTc5MDcwOTg4ODUsMC40NTQzNTU1ODA3NjAxLDAuMzAyNTUwMjM5NTA5MTM2ODQsMC4zMDU0OTM1MDcyMzkwODUzNiwiMSIsMC41MTUzNDMxNzkwNzA5ODg4LCJ0cmlhbmdsZSIsMC4yNjIxNjQ0NDE5MjM5OSwiMCIsIjEiLDAuNSwwLjcxOTAxMzgyMTgzOTUzNDQsMC42NTc5NDU2NTk0MDg4MTExLDAuNTE1MzQzMjE1OTExMDYxNywwLjcsMC42NjcsIjYwIiwiMCIsIjAsMiw0LDUsNyw5LDExIiwiMCJd'},
- {n:'plan9',c:'LS1-WyJ0cmlhbmdsZSIsMC4xMTI0Mzg1MTE3OTczMDY2NiwwLjQzMDU5NDc3MjUwOTc1NDksMC4yOTA2Njk4MzYxMDE4NTk3NiwwLCIxIiwwLjU0ODEzNzc0NTAxMTg3LCJ0cmlhbmdsZSIsMC42ODg0OTM3OTkxNTU0NDQ1LCIwIiwiMSIsMC41LDAuNDMzMjMyNjA0MzU0NzEzMzQsMC43MDAxMTAxMDEzMzI4MDEyLDAuNTE1MzQzMjE1OTExMDYxNywwLjcsMC42NjcsIjcyIiwiMSIsIjAsMiw0LDUsNyw5LDExIiwiMCJd'},
- {n:'saw6',c:'LS1-WyJzYXd0b290aCIsMCwwLjIwMDkwNjk1OTQyMzA4NTY1LDAuNTkxMTYzOTIwMjE3MjkzLDAuODU3NTI1NjM0MzU1MzI3NCwiMCIsMC41OTQ5ODcxMjQ5Mjc0MTQzLCJzYXd0b290aCIsMC41NDc5NDU2NTk0MDg4MTExLCIwIiwiMSIsMC41LDAuMzExNDI0MjE2NTc0Mjk3NzUsMC41MjY3NjczOTU2NDUyODY3LDAuNTE1MzQzMjE1OTExMDYxNywwLjcsMC42NjcsIjQ4IiwiMSIsIjAsMiw0LDUsNyw5LDExIiwiMCJd'},
- {n:'took',c:'LS1-WyJzcXVhcmUiLDAuMDg0MzI4ODgzODQ3OTgsMC4zMjc2MzEyNzAwOTE1OTI5LDAuNDUyNTU5MjEzNzk5MDYwNSwwLjY5NjczOTU3NzkxMzcwMzYsIjAiLDAuMzA0NTIwOTY5NDUxMDM4ODUsInRyaWFuZ2xlIiwwLjUxMDQ2NjE1NTQ3NjM3NTUsIjAiLCIxIiwwLjUsMC41OTI1MjA0OTYwNjc1NjQzLDAuNTI2NzY3Mzk1NjQ1Mjg2NywwLjQxNjk1OTUxMTA1NTMxMzU0LDAuNywwLjY2NywiNzIiLCIwIiwiMCwyLDQsNSw3LDksMTEiLCIwIl0='},
- {n:'ping',c:'LS1-WyJ0cmlhbmdsZSIsMC4wODQzMjg4ODM4NDc5OCwwLjgyMjY0ODEwODY0MDQ0OTEsMC4zMzM3NTUxNzk3MjYyODk3NiwwLCIwIiwwLjE4NzM5NzUxOTY2MjE3NzcxLCJ0cmlhbmdsZSIsMC4zMDkwMTM4MjE4Mzk1MzQ0LCIwIiwiMSIsMC41LDAuNDk0MTM2Nzk4MjQ0OTIxLDAuNTUwMTkyMDg1NjAzMDU5LDAuNTA1OTczMzM5MjU4MTMzMywwLjcsMC42NjcsIjcyIiwiMCIsIjAsMiw0LDUsNyw5LDExIiwiMCJd'},
- {n:'OMD',c:'LS1-WyJzYXd0b290aCIsMC4wNzAyNzQwNjk4NzMzMTY2NiwwLjMxNTc1MDg2NTk2NjQyMDMsMC41OTkwODQxODkxNTU0Nzc3LDAuMDY0MzE0NDIyNTc2NjQ5NjUsIjEiLDAuMTQ1MjMzMDc3NzM4MTg3NzUsInRyaWFuZ2xlIiwwLjY5Nzg2MzY3NTEzODU1MzIsIjAiLCIxIiwwLjQ3NjU3NTMxMDA0MjIyNzc1LDAuMzMwMTYzOTY4NTQwNTE1NDQsMC43NjEwMTQyOTUyMjMwMDksMC4yODU3ODEyMzc5MTQzMTYwMywwLjcsMC42NjcsIjcyIiwiMCIsIjAsMiw0LDUsNyw5LDExIiwiMCJd'},
- {n:'D2000',c:'LS1-WyJzcXVhcmUiLDAsMC4zMDM4NzA0NjE4NDEyNDc4LDAuMTk1MTUwNDczMzA4MDU3MTgsMC42MTA5ODcwMTQ0NzgxNzA4LCIwIiwwLjI4MTA5NjI3OTQ5MzI2NjY1LCJzYXd0b290aCIsMC43NjgxMzc3NDUwMTE4Njk4LCIwIiwiMSIsMSwwLjI4Nzk5OTUyNjYxNjUyNTQ1LDAuMjkyNTIwNDk2MDY3NTY0NiwwLjIwNjEzNzI4NjM2NDQyNDcsMC43LDAuNjY3LCI0OCIsIjAiLCIwLDIsNCw1LDcsOSwxMSIsIjAiXQ=='} 
- ]; // presets officiels : {n:'nom',c:'LS1-...'} (codes obtenus avec le bouton « code »)
- const WV3=['sawtooth','triangle','square'],OKS={wave:WV3,lwave:WV3,emode:['0','1'],ly:['0','1'],ltrig:['0','1'],gl:['0','1'],kick:['0','1'],oct:['48','60','72']};
+{const PK=['wave','vcom','cut','res','lcut','emode','etime','lwave','lrate','ly','ltrig','vol','dtime','dfb','dmix','mvol','tempo','oct','gl','sc']; // le kick n'est pas sauvegardé
+ const OFFICIAL=[ // presets officiels : {n:'nom',c:'LS1-...'} (codes obtenus avec le bouton « code »)
+  {n:'pink',c:'LS1-WyJzYXd0b290aCIsMC4wNTE1MzQzMTc5MDcwOTg4ODUsMC40NTQzNTU1ODA3NjAxLDAuMzAyNTUwMjM5NTA5MTM2ODQsMC4zMDU0OTM1MDcyMzkwODUzNiwiMSIsMC41MTUzNDMxNzkwNzA5ODg4LCJ0cmlhbmdsZSIsMC4yNjIxNjQ0NDE5MjM5OSwiMCIsIjEiLDAuNSwwLjcxOTAxMzgyMTgzOTUzNDQsMC42NTc5NDU2NTk0MDg4MTExLDAuNTE1MzQzMjE1OTExMDYxNywwLjcsMC42NjcsIjYwIiwiMCIsIjAsMiw0LDUsNyw5LDExIl0='},
+  {n:'plan9',c:'LS1-WyJ0cmlhbmdsZSIsMC4xMTI0Mzg1MTE3OTczMDY2NiwwLjQzMDU5NDc3MjUwOTc1NDksMC4yOTA2Njk4MzYxMDE4NTk3NiwwLCIxIiwwLjU0ODEzNzc0NTAxMTg3LCJ0cmlhbmdsZSIsMC42ODg0OTM3OTkxNTU0NDQ1LCIwIiwiMSIsMC41LDAuNDMzMjMyNjA0MzU0NzEzMzQsMC43MDAxMTAxMDEzMzI4MDEyLDAuNTE1MzQzMjE1OTExMDYxNywwLjcsMC42NjcsIjcyIiwiMSIsIjAsMiw0LDUsNyw5LDExIl0='},
+  {n:'saw6',c:'LS1-WyJzYXd0b290aCIsMCwwLjIwMDkwNjk1OTQyMzA4NTY1LDAuNTkxMTYzOTIwMjE3MjkzLDAuODU3NTI1NjM0MzU1MzI3NCwiMCIsMC41OTQ5ODcxMjQ5Mjc0MTQzLCJzYXd0b290aCIsMC41NDc5NDU2NTk0MDg4MTExLCIwIiwiMSIsMC41LDAuMzExNDI0MjE2NTc0Mjk3NzUsMC41MjY3NjczOTU2NDUyODY3LDAuNTE1MzQzMjE1OTExMDYxNywwLjcsMC42NjcsIjQ4IiwiMSIsIjAsMiw0LDUsNyw5LDExIl0='},
+  {n:'took',c:'LS1-WyJzcXVhcmUiLDAuMDg0MzI4ODgzODQ3OTgsMC4zMjc2MzEyNzAwOTE1OTI5LDAuNDUyNTU5MjEzNzk5MDYwNSwwLjY5NjczOTU3NzkxMzcwMzYsIjAiLDAuMzA0NTIwOTY5NDUxMDM4ODUsInRyaWFuZ2xlIiwwLjUxMDQ2NjE1NTQ3NjM3NTUsIjAiLCIxIiwwLjUsMC41OTI1MjA0OTYwNjc1NjQzLDAuNTI2NzY3Mzk1NjQ1Mjg2NywwLjQxNjk1OTUxMTA1NTMxMzU0LDAuNywwLjY2NywiNzIiLCIwIiwiMCwyLDQsNSw3LDksMTEiXQ=='},
+  {n:'ping',c:'LS1-WyJ0cmlhbmdsZSIsMC4wODQzMjg4ODM4NDc5OCwwLjgyMjY0ODEwODY0MDQ0OTEsMC4zMzM3NTUxNzk3MjYyODk3NiwwLCIwIiwwLjE4NzM5NzUxOTY2MjE3NzcxLCJ0cmlhbmdsZSIsMC4zMDkwMTM4MjE4Mzk1MzQ0LCIwIiwiMSIsMC41LDAuNDk0MTM2Nzk4MjQ0OTIxLDAuNTUwMTkyMDg1NjAzMDU5LDAuNTA1OTczMzM5MjU4MTMzMywwLjcsMC42NjcsIjcyIiwiMCIsIjAsMiw0LDUsNyw5LDExIl0='},
+  {n:'OMD',c:'LS1-WyJzYXd0b290aCIsMC4wNzAyNzQwNjk4NzMzMTY2NiwwLjMxNTc1MDg2NTk2NjQyMDMsMC41OTkwODQxODkxNTU0Nzc3LDAuMDY0MzE0NDIyNTc2NjQ5NjUsIjEiLDAuMTQ1MjMzMDc3NzM4MTg3NzUsInRyaWFuZ2xlIiwwLjY5Nzg2MzY3NTEzODU1MzIsIjAiLCIxIiwwLjQ3NjU3NTMxMDA0MjIyNzc1LDAuMzMwMTYzOTY4NTQwNTE1NDQsMC43NjEwMTQyOTUyMjMwMDksMC4yODU3ODEyMzc5MTQzMTYwMywwLjcsMC42NjcsIjcyIiwiMCIsIjAsMiw0LDUsNyw5LDExIl0='},
+  {n:'D2000',c:'LS1-WyJzcXVhcmUiLDAsMC4zMDM4NzA0NjE4NDEyNDc4LDAuMTk1MTUwNDczMzA4MDU3MTgsMC42MTA5ODcwMTQ0NzgxNzA4LCIwIiwwLjI4MTA5NjI3OTQ5MzI2NjY1LCJzYXd0b290aCIsMC43NjgxMzc3NDUwMTE4Njk4LCIwIiwiMSIsMSwwLjI4Nzk5OTUyNjYxNjUyNTQ1LDAuMjkyNTIwNDk2MDY3NTY0NiwwLjIwNjEzNzI4NjM2NDQyNDcsMC43LDAuNjY3LCI0OCIsIjAiLCIwLDIsNCw1LDcsOSwxMSJd'}];
+ const WV3=['sawtooth','triangle','square'],OKS={wave:WV3,lwave:WV3,emode:['0','1'],ly:['0','1'],ltrig:['0','1'],gl:['0','1'],oct:['48','60','72']};
  const SCALES=[...$('scl').options].map(o=>o.value);
  // boucle : 32 pas de 3 caractères (note 0-7 puis hauteur du doigt sur 2 chiffres hexa), --- = silence
  const encL=()=>Array.from({length:32},(_,i)=>{const s=loop[i];return s?s.d+Math.round(s.y*255).toString(16).padStart(2,'0'):'---'}).join('');
  const decL=t=>{const o={};for(let i=0;i<32;i++){const x=t.slice(i*3,i*3+3);if(x!='---')o[i]={d:+x[0],y:parseInt(x.slice(1),16)/255,g:true}}return o};
  const enc=()=>'LS1-'+btoa(JSON.stringify(PK.map(k=>P[k])));
  const dec=c=>{try{c=String(c).trim();if(c.slice(0,4)!='LS1-')return null;const a=JSON.parse(atob(c.slice(4))),o={};
-  if(Array.isArray(a)&&a.length==PK.length+2)a.splice(-2); // ancien code avec boucle : on ne garde que le son
-  if(Array.isArray(a)&&a.length==PK.length+1)a.splice(1,1);if(!Array.isArray(a)||a.length!=PK.length)return null;
+  if(Array.isArray(a)&&a.length==PK.length+3)a.splice(-2); // ancien code avec boucle : on ne garde que le son
+  if(Array.isArray(a)&&a.length==PK.length+2)a.splice(1,1);
+   if(Array.isArray(a)&&a.length==PK.length+1)a.pop(); // ancien code avec kick : on l'ignore
+   if(!Array.isArray(a)||a.length!=PK.length)return null;
   for(let i=0;i<PK.length;i++){const k=PK[i],v=a[i];
    if(k=='sc'){if(!SCALES.includes(v))return null}else if(OKS[k]){if(!OKS[k].includes(String(v)))return null}else if(typeof v!='number'||!isFinite(v))return null;
    o[k]=v}
   return o}catch(e){return null}};
- const INIT='LS1-WyJzcXVhcmUiLDAsMC44NzYsMC4xOSwwLCIxIiwwLCJ0cmlhbmdsZSIsMC4yMiwiMCIsIjEiLDAuNSwwLjYzLDAuMzMsMCwwLjcsMC42NjcsIjYwIiwiMCIsIjAsMiw0LDUsNyw5LDExIiwiMCJd';
+ const INIT='LS1-WyJzcXVhcmUiLDAsMC44NzYsMC4xOSwwLCIxIiwwLCJ0cmlhbmdsZSIsMC4yMiwiMCIsIjEiLDAuNSwwLjYzLDAuMzMsMCwwLjcsMC42NjcsIjYwIiwiMCIsIjAsMiw0LDUsNyw5LDExIl0=';
  let U=[];try{U=JSON.parse(localStorage.getItem('leadsynth.presets')||'[]').filter(p=>p&&typeof p.n=='string'&&dec(p.c))}catch(e){}
  const saveU=()=>{try{localStorage.setItem('leadsynth.presets',JSON.stringify(U))}catch(e){}};
  const applyP=o=>{PK.forEach(k=>{const v=o[k],e=E[k];
@@ -232,7 +233,7 @@ function bpm(){return Math.round(P.tempo*120+40)}
   play=o.play=='1';$('play').setAttribute('aria-pressed',play);if(play)start();
   if(!down)app({g:false})};
  // anciens presets : leurs boucles sont recopiées une fois dans LOOP SAVE
- const ancien=a=>a.length==PK.length+2&&a[PK.length]!='-'.repeat(96)?'LL1-'+btoa(JSON.stringify(a.slice(-2))):null;
+ const ancien=a=>a.length==PK.length+3&&a[PK.length+1]!='-'.repeat(96)?'LL1-'+btoa(JSON.stringify(a.slice(-2))):null;
  const dlg=document.createElement('div');dlg.id='dlg';dlg.hidden=true;dlg.innerHTML='<div class="box"><input id="pn" maxlength="24" autocomplete="off"><textarea id="pt" spellcheck="false"></textarea><div class="dr"></div><div id="pm"></div></div>';document.body.append(dlg);
  const shut=()=>dlg.hidden=true;
  dlg.onclick=e=>{if(e.target==dlg)shut()};dlg.onkeydown=e=>{if(e.key=='Escape')shut()};
@@ -351,7 +352,7 @@ function app(s){
 function st(e){const r=pad.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)),
  d=Math.min(7,Math.floor(x*8));
  return{d,y,g:true}}
-pad.onpointerdown=e=>{start();pad.setPointerCapture(e.pointerId);down=true;live=st(e);app(live)};
+pad.onpointerdown=e=>{start();pad.setPointerCapture(e.pointerId);down=true;live=st(e);if(rec)tape=live;app(live)};
 pad.onpointermove=e=>{if(!down)return;live=st(e);app(live)};
 pad.onpointerup=pad.onpointercancel=()=>{down=false;live=null;app({g:false})};
 // boucle d'une mesure : 4 temps en 32 pas
@@ -362,10 +363,15 @@ function playKick(){const c=A.c,t=c.currentTime+.003,o=c.createOscillator(),g=c.
  KP.slice(1).forEach(([ms,m])=>f.exponentialRampToValueAtTime(mtof(m*127),t+ms/1000)); // rampe linéaire en notes = exponentielle en Hz
  a.setValueAtTime(0,t);a.linearRampToValueAtTime(1,t+.00733859);a.linearRampToValueAtTime(.113924,t+.0605066);a.linearRampToValueAtTime(0,t+.2330);
  o.connect(g);g.connect(A.kg);o.start(t);o.stop(t+.25);o.onended=()=>g.disconnect()}
+// quantification à la double croche (comme DIYquantize) : appliquée à la lecture, la boucle enregistrée reste brute.
+// Une double croche = 2 pas : un appui commencé avant son milieu est ramené à son début, après le milieu il part sur la suivante.
+const quant=i=>i%2?loop[i]:loop[i]||loop[i+1];
+let tape=null; // appui très bref, relâché avant le pas suivant : gardé pour l'enregistrement
 function tick(){const L=32,i=n%L;n++;if(!i&&attente)appliquer(); // fin de mesure
  if(P.kick=='1'&&i%8==0&&A)playKick(); // un coup à chaque temps (4 par mesure)
- if(down&&live){if(rec)loop[i]={...live,g:true}}
- else if(play)app(loop[i]||{g:false});
+ const joue=down&&live,pris=joue?live:tape;tape=null;
+ if(rec&&pris)loop[i]={...pris,g:true};
+ if(!joue&&play)app(quant(i)||{g:false});
  pos.style.width=(i/L*100)+'%'}
 function clock(){const now=performance.now();if(!nxt||now-nxt>500)nxt=now;while(now>=nxt){tick();nxt+=60000/bpm()/8}}
 function start(){if(!A)build();A.c.resume();go.hidden=true;if(!timer)timer=setInterval(clock,5)}
@@ -373,7 +379,7 @@ go.onclick=start;
 const tg=(b,f)=>b.onclick=()=>{const v=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',v);f(v)};
 tg($('play'),v=>{start();play=v;if(!v)app({g:false})}); // play agit comme un mute : le compteur de la boucle tourne en continu, on ne revient pas au début
 tg($('rec'),v=>{start();rec=v});
-clr.onclick=()=>loop={};
+clr.onclick=()=>{loop={};tape=null};
 </script>
 </body>
 </html>
