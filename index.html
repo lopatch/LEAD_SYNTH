@@ -190,7 +190,7 @@ function bpm(){return Math.round(P.tempo*120+40)}
  const sh=()=>bp.textContent=bpm()+'_BPM';E.tempo.addEventListener('input',sh);sh()}
 // ---------- PRESET : sauvegarde dans le navigateur + code à copier/coller (sert aussi à créer les presets officiels) ----------
 {const PK=['wave','vcom','cut','res','lcut','emode','etime','lwave','lrate','ly','ltrig','vol','dtime','dfb','dmix','mvol','tempo','oct','gl','sc','kick'];
- const OFFICIAL=[]; // presets officiels : {n:'nom',c:'LS1-...'} (codes obtenus avec le bouton « code »)
+ const OFFICIAL=[{n:'pink',c:'LS1-WyJzYXd0b290aCIsMC4wNTE1MzQzMTc5MDcwOTg4ODUsMC40NTQzNTU1ODA3NjAxLDAuMzAyNTUwMjM5NTA5MTM2ODQsMC4zMDU0OTM1MDcyMzkwODUzNiwiMSIsMC41MTUzNDMxNzkwNzA5ODg4LCJ0cmlhbmdsZSIsMC4yNjIxNjQ0NDE5MjM5OSwiMCIsIjEiLDAuNSwwLjcxOTAxMzgyMTgzOTUzNDQsMC42NTc5NDU2NTk0MDg4MTExLDAuNTE1MzQzMjE1OTExMDYxNywwLjcsMC42NjcsIjYwIiwiMCIsIjAsMiw0LDUsNyw5LDExIiwiMCJd'}]; // presets officiels : {n:'nom',c:'LS1-...'} (codes obtenus avec le bouton « code »)
  const WV3=['sawtooth','triangle','square'],OKS={wave:WV3,lwave:WV3,emode:['0','1'],ly:['0','1'],ltrig:['0','1'],gl:['0','1'],kick:['0','1'],oct:['48','60','72']};
  const SCALES=[...$('scl').options].map(o=>o.value);
  // boucle : 32 pas de 3 caractères (note 0-7 puis hauteur du doigt sur 2 chiffres hexa), --- = silence
