@@ -269,6 +269,7 @@ function bpm(){return Math.round(P.tempo*120+40)}
 //* ################  FILTRE BOB~  (M. Puckette, Pure Data)  ################
 // réglages de DIYvcf3.pd : saturation 3, oversample 2 ; Runge-Kutta d'ordre 4
 function filtre(sr){
+ const SORTIE=3; // 3 = Pure Data 0.52 et suivants ; 0 = bob~ des versions plus anciennes (son plus brillant)
  const F=Math.fround,TP=F(2*3.14159),SAT=3,SI=1/SAT,OS=2,h=1/(OS*sr),
   s=new Float64Array(4),t=new Float64Array(4),d=[0,1,2,3].map(()=>new Float64Array(4));
  const clip=v=>{const u=v*SI,a=F(u>1?1:u<-1?-1:u);return SAT*(a-(1/3)*a*a*a)};
@@ -278,7 +279,7 @@ function filtre(sr){
   for(let j=0;j<OS;j++){der(d[0],s,x,f,r);
    for(let n=1;n<4;n++){const w=n<3?.5*h:h;for(let i=0;i<4;i++)t[i]=s[i]+w*d[n-1][i];der(d[n],t,x,f,r)}
    for(let i=0;i<4;i++)s[i]+=(1/6)*h*(d[0][i]+2*d[1][i]+2*d[2][i]+d[3][i])}
-  return s[3]}}
+  return s[SORTIE]}}
 //*/
 
 /* ################  FILTRE MOOG~  (ggee, G. Geiger), moog_perf8  ################
